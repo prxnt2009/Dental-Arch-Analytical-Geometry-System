@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบวิเคราะห์ดัชนีความซ้อนเกของฟัน (LII) - เรขาคณิตวิเคราะห์</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#0d9488', // Teal Accent
+              600: '#0f766e',
+              700: '#115e59',
+              900: '#134e4a',
+            },
+            slate: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              200: '#e2e8f0',
+              300: '#cbd5e1',
+              600: '#475569',
+              800: '#1e293b',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- KaTeX for equations rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.contrib.auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Printing Layout override */
+    @media print {
+      body {
+        background: white !important;
+        color: black !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .card-shadow {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
+
+  <!-- TOP BRANDING & NAVIGATION -->
+  <header class="border-b border-slate-200 bg-white/95 backdrop-blur-md sticky top-0 z-50 transition-all shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="p-2 bg-brand-50 text-brand-500 rounded-xl border border-brand-100">
+          <i class="fa-solid fa-teeth-open text-xl animate-pulse"></i>
+        </div>
+        <div>
+          <span class="text-[10px] font-bold text-brand-500 uppercase tracking-widest block">ระบบจำลองเชิงคลินิก</span>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-none">Dental Arch Analytical Geometry System</h1>
+        </div>
+      </div>
+      <div class="flex items-center space-x-2 sm:space-x-3">
+        <button onclick="window.print()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 border border-slate-200">
+          <i class="fa-solid fa-print"></i> พิมพ์รายงาน
+        </button>
+        <span class="hidden sm:inline-flex px-2.5 py-1 bg-green-50 text-green-700 border border-green-100 text-[11px] font-medium rounded-full items-center gap-1.5">
+          <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-ping"></span> พร้อมใช้งาน
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- CORE CONTAINER -->
+  <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full space-y-6">
+    
+    <!-- PROJECT INTRODUCTION & METADATA -->
+    <section class="p-6 bg-white border border-slate-200 rounded-2xl relative overflow-hidden shadow-sm">
+      <div class="absolute top-0 right-0 w-80 h-80 bg-brand-50 rounded-full blur-3xl -z-10"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+        <div class="lg:col-span-2 space-y-3">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-brand-50 text-brand-600 border border-brand-100 text-xs font-semibold rounded-full">
+            <i class="fa-solid fa-graduation-cap"></i> โครงการวิจัยทางทันตแพทยศาสตร์
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
+            การประยุกต์ใช้เรขาคณิตวิเคราะห์และระยะทางยูคลิด เพื่อประเมินดัชนีความซ้อนเกของฟันจากภาพถ่ายรอยพิมพ์ซิลิโคน
+          </h2>
+          <p class="text-slate-600 text-sm leading-relaxed max-w-3xl">
+            โปรแกรมนี้ช่วยแปลงภาพถ่ายโมเดลฟัน 2 มิติให้เป็นพิกัดคาร์ทีเซียนบนระนาบ เพื่อคำนวณระยะห่างระหว่างจุดสัมผัสของฟันหน้าล่างทั้ง 6 ซี่ (<span class="mono text-brand-600 font-bold">#33 ถึง #43</span>) ตามทฤษฎีดัชนีความไม่เป็นระเบียบของลิตเติล (Little’s Irregularity Index - LII) อย่างแม่นยำและเป็นมาตรฐานเดียวกัน
+          </p>
+        </div>
+        
+        <!-- MATHEMATICAL FORMULARY BOX -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-slate-700 space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-brand-600 flex items-center gap-1.5">
+            <i class="fa-solid fa-square-root-variable"></i> สูตรการคำนวณระบบเรขาคณิต
+          </h3>
+          <div class="space-y-2 text-xs leading-relaxed">
+            <div>
+              <p class="text-slate-500 mb-0.5">ระยะทางยูคลิดระหว่างจุดสัมผัส:</p>
+              <div class="bg-white p-2 rounded border border-slate-200 text-center text-sm font-mono text-slate-900">
+                $$d = \sqrt{(x_{i+1} - x_i)^2 + (y_{i+1} - y_i)^2}$$
+              </div>
+            </div>
+            <div>
+              <p class="text-slate-500 mb-0.5">ดัชนี Little's Irregularity Index (LII) รวม:</p>
+              <div class="bg-white p-2 rounded border border-slate-200 text-center text-sm font-mono text-slate-900">
+                $$\text{Total LII} = \sum_{i=1}^{5} d_i$$
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEPS PROGRESS BAR -->
+    <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+      <div class="grid grid-cols-3 gap-2 text-center text-xs font-semibold">
+        <div id="step-1-indicator" class="py-2 rounded-lg bg-brand-50 text-brand-600 border border-brand-100 transition-all flex items-center justify-center gap-1.5">
+          <span class="w-5 h-5 rounded-full bg-brand-500 text-white flex items-center justify-center text-[10px]">1</span>
+          <span>สอบเทียบมาตราส่วน (Calibrate)</span>
+        </div>
+        <div id="step-2-indicator" class="py-2 rounded-lg bg-slate-50 text-slate-400 border border-transparent transition-all flex items-center justify-center gap-1.5">
+          <span class="w-5 h-5 rounded-full bg-slate-300 text-white flex items-center justify-center text-[10px]">2</span>
+          <span>กำหนดพิกัด Landmark (Plot)</span>
+        </div>
+        <div id="step-3-indicator" class="py-2 rounded-lg bg-slate-50 text-slate-400 border border-transparent transition-all flex items-center justify-center gap-1.5">
+          <span class="w-5 h-5 rounded-full bg-slate-300 text-white flex items-center justify-center text-[10px]">3</span>
+          <span>เปรียบเทียบสถิติ & ส่งออก</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN INTERACTIVE GRID -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- LEFT WORKSPACE COLUMN (CANVAS & CONTROLS) -->
+      <div class="lg:col-span-7 space-y-6">
+        
+        <!-- WORKSPACE CARD -->
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col relative">
+          
+          <!-- Control bar for Workspace -->
+          <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-3 items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-brand-500"></span>
+              <h3 class="text-sm font-bold text-slate-850">1. พื้นที่ปฏิบัติงานภาพถ่ายรอยพิมพ์ฟัน</h3>
+            </div>
+            
+            <div class="flex items-center gap-2">
+              <label for="image-upload" class="px-3 py-1.5 bg-brand-500 hover:bg-brand-600 text-white font-semibold rounded-lg text-xs cursor-pointer transition flex items-center gap-1.5">
+                <i class="fa-solid fa-upload"></i> อัปโหลดรูปภาพ
+                <input type="file" id="image-upload" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+              </label>
+              
+              <button onclick="loadSampleImage()" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-semibold transition border border-slate-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-vial"></i> ใช้ภาพสาธิต
+              </button>
+            </div>
+          </div>
+
+          <!-- Mode Selectors and Calibration Controls -->
+          <div class="px-4 py-3 bg-white border-b border-slate-200 flex flex-wrap gap-3 items-center justify-between">
+            <div class="flex items-center space-x-1.5">
+              <!-- Mode Buttons -->
+              <button id="btn-mode-cal" onclick="setAppMode('calibration')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-brand-50 text-brand-600 border border-brand-200">
+                <i class="fa-solid fa-ruler-combined"></i> 1. เริ่มสอบเทียบมาตรวัด
+              </button>
+              <button id="btn-mode-plot" onclick="setAppMode('plotting')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-slate-500 hover:bg-slate-100 border border-transparent">
+                <i class="fa-solid fa-crosshairs"></i> 2. กำหนดพิกัดฟัน
+              </button>
+            </div>
+
+            <!-- Calibration Stats / Inputs -->
+            <div class="flex items-center gap-3 text-xs">
+              <div id="calibration-inputs" class="flex items-center gap-1.5">
+                <span class="text-slate-500 font-medium">ความยาวจริง:</span>
+                <input type="number" id="ref-mm" value="10" class="w-12 px-2 py-1 bg-slate-50 border border-slate-200 rounded text-center text-brand-600 font-bold focus:outline-none focus:border-brand-500" onchange="recalculateScaling()">
+                <span class="text-slate-500 font-medium">มม.</span>
+              </div>
+              <div class="h-4 w-px bg-slate-200"></div>
+              <div class="text-slate-600 font-medium">
+                อัตราส่วน: <span id="px-ratio-display" class="mono text-brand-600 font-bold">1.000</span> px/mm
+              </div>
+            </div>
+          </div>
+
+          <!-- CANVAS RUNTIME VIEWPORT -->
+          <div class="relative bg-slate-100 flex items-center justify-center p-2 min-h-[350px] max-h-[550px] overflow-auto" id="canvas-container">
+            <!-- Active Instructions Overlay -->
+            <div id="action-hint" class="absolute bottom-4 left-4 right-4 bg-white/95 border border-slate-200 rounded-xl p-3 text-xs text-slate-700 shadow-lg z-20 pointer-events-none transition-all flex items-center gap-2">
+              <i class="fa-solid fa-circle-info text-brand-500 text-sm animate-bounce"></i>
+              <span id="hint-text">ขั้นตอนที่ 1: คลิกที่ปุ่ม "สอบเทียบมาตรวัด" จากนั้นลากเส้นสีเขียวครอบคลุมระยะบนไม้บรรทัดหรือสเกลอ้างอิงบนภาพที่รู้ความยาวแน่นอน</span>
+            </div>
+
+            <!-- Main Interactive Canvas -->
+            <canvas id="app-canvas" class="cursor-crosshair rounded shadow-sm max-w-full h-auto bg-white"></canvas>
+          </div>
+
+          <!-- Canvas Secondary Toolbar -->
+          <div class="p-3 bg-slate-50 border-t border-slate-200 flex flex-wrap gap-2 items-center justify-between text-xs text-slate-500">
+            <div class="flex items-center gap-4">
+              <span>พิกัดฟันปัจจุบัน: <strong id="points-count-badge" class="text-slate-800">0/10</strong></span>
+              <span>สถานะ: <strong id="current-mode-badge" class="text-brand-500 uppercase font-semibold">สอบเทียบมาตราส่วน</strong></span>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="triggerMockAI()" class="px-3 py-1.5 bg-brand-50 hover:bg-brand-100 text-brand-600 border border-brand-200 rounded-lg font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> AI ช่วยปักจุดตัวอย่าง
+              </button>
+              <button onclick="resetWorkspace()" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-lg transition font-medium flex items-center gap-1.5">
+                <i class="fa-solid fa-trash-can"></i> ล้างข้อมูลใหม่
+              </button>
+            </div>
+          </div>
+          
+        </div>
+
+        <!-- SPECIAL RESEARCH TAKEAWAYS (ข้อคิดสำคัญ 2 ประการ) -->
+        <div class="bg-gradient-to-br from-brand-50 to-white border border-brand-100 rounded-2xl p-6 relative overflow-hidden shadow-sm">
+          <div class="absolute top-0 right-0 p-4 opacity-5">
+            <i class="fa-solid fa-lightbulb text-7xl text-brand-500"></i>
+          </div>
+          <h3 class="text-slate-900 font-bold text-sm uppercase tracking-wider mb-4 flex items-center gap-2">
+            <i class="fa-regular fa-lightbulb text-brand-500"></i> Clinical Insights & Research Takeaways (ข้อคิดวิจัยสำคัญ 2 ประการ)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-700 leading-relaxed">
+            <div class="bg-white p-4 rounded-xl border border-slate-200/60 shadow-sm">
+              <div class="text-brand-600 font-bold text-xs mb-1 uppercase tracking-wider">
+                1. การลดความคลาดเคลื่อนด้วยวิธีเรขาคณิตวิเคราะห์ (Geometric Accuracy)
+              </div>
+              <p>
+                การวิเคราะห์เชิงพิกัด 2 มิติ (Cartesian System) สามารถลดความคลาดเคลื่อนเชิงตำแหน่งที่มักเกิดขึ้นจากการใช้เวอร์เนียร์คาลิเปอร์แบบวัดทางตรงในช่องปาก ช่วยเปลี่ยนข้อจำกัดเชิงอัตวิสัย (Subjectivity) ให้เป็นตัวเลขเชิงปริมาณที่ตรวจสอบและทำซ้ำได้ตามหลักสถิติ
+              </p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200/60 shadow-sm">
+              <div class="text-brand-600 font-bold text-xs mb-1 uppercase tracking-wider">
+                2. การชดเชยทัศนศาสตร์และความบิดเบี้ยวของรูปถ่าย (Optical Distortion Mitigation)
+              </div>
+              <p>
+                รูปถ่ายรอยพิมพ์ฟัน 2 มิติอาจเกิดความคลาดเคลื่อนเชิงมุม (Parallax Error) จากการวางกล้องได้ การกำหนดพิกัดสอบเทียบ (Calibration Vector) ร่วมกับการตั้งสเกลอ้างอิงบนระดับระนาบของแบบจำลอง จึงเป็นหัวใจสำคัญเพื่อความแม่นยำของผลลัพธ์ LII
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN (CALCULATIONS, GRAPHICS, COMPARISONS) -->
+      <div class="lg:col-span-5 space-y-6">
+        
+        <!-- CALCULATION METRICS / LII DISPLAY -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 relative overflow-hidden shadow-sm">
+          <div class="absolute top-0 right-0 w-36 h-36 bg-brand-50 rounded-full blur-2xl -z-10"></div>
+          
+          <h3 class="text-sm font-bold tracking-wider text-slate-800 uppercase mb-4 flex items-center gap-1.5">
+            <i class="fa-solid fa-calculator text-brand-500"></i> 2. ผลการวิเคราะห์ดัชนีรวม (LII)
+          </h3>
+          
+          <div class="grid grid-cols-2 gap-4 mb-6">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-center">
+              <span class="text-[11px] uppercase font-bold text-slate-500 tracking-wider">ดัชนีความไม่เป็นระเบียบรวม (LII)</span>
+              <div id="lii-total-display" class="text-3xl font-extrabold text-brand-600 mono mt-1">0.00 <span class="text-sm font-normal text-slate-400">มม.</span></div>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-center flex flex-col justify-center">
+              <span class="text-[11px] uppercase font-bold text-slate-500 tracking-wider">ระดับความซ้อนเกของฟัน</span>
+              <div id="lii-severity-display" class="text-xs font-bold text-slate-400 mt-2 tracking-wide uppercase">ยังไม่ได้วิเคราะห์</div>
+            </div>
+          </div>
+
+          <!-- CLINICAL DISPLACEMENT DETAILED TABLE -->
+          <div class="space-y-2">
+            <h4 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">แสดงค่าระยะห่างรายเซกเมนต์ (Displacement Breakdown)</h4>
+            <div class="overflow-x-auto border border-slate-200 rounded-lg">
+              <table class="w-full text-xs text-left text-slate-700">
+                <thead class="bg-slate-50 text-[10px] text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                  <tr>
+                    <th class="py-2.5 px-3">จุดเชื่อมต่อของคู่ฟันหน้า</th>
+                    <th class="py-2.5 px-3 text-right">ΔX / ΔY (มม.)</th>
+                    <th class="py-2.5 px-3 text-right">ระยะเบี่ยงเบน (มม.)</th>
+                  </tr>
+                </thead>
+                <tbody id="displacements-table-body" class="divide-y divide-slate-100 font-mono">
+                  <tr>
+                    <td colspan="3" class="py-4 text-center text-slate-400 font-medium">กรุณาปักจุด Landmark ทั้ง 10 จุดเพื่อแสดงพิกัดแบบละเอียด</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- EXPERT ASSESSMENTS & VALIDATION MODULE -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+          <h3 class="text-sm font-bold tracking-wider text-slate-800 uppercase mb-4 flex items-center gap-1.5">
+            <i class="fa-solid fa-vial-circle-check text-brand-500"></i> 3. ระบบยืนยันเปรียบเทียบเชิงสถิติ (Clinical Validation)
+          </h3>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+            <div>
+              <label class="block text-xs text-slate-500 font-bold mb-1.5">ค่าเฉลี่ยประเมินจากผู้เชี่ยวชาญ (Expert LII)</label>
+              <div class="relative">
+                <input type="number" id="expert-val-input" value="4.2" step="0.1" min="0" class="w-full bg-slate-50 border border-slate-200 focus:border-brand-500 rounded-xl px-4 py-2 text-sm text-slate-800 font-bold focus:outline-none transition shadow-inner" onchange="runStatisticalComparison()">
+                <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-bold">มม.</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex flex-col justify-between">
+              <div class="flex justify-between items-center text-[10px] text-slate-500 font-bold">
+                <span>ค่าความเบี่ยงเบนสัมบูรณ์ (Absolute Error)</span>
+                <span id="absolute-error-badge" class="px-1.5 py-0.5 rounded text-[9px] bg-slate-200 text-slate-700 font-semibold">เตรียมความพร้อม</span>
+              </div>
+              <div id="absolute-error-display" class="text-base font-bold text-teal-600 tracking-tight mt-1">--</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+              <span class="text-[10px] text-slate-500 font-bold block">เปอร์เซ็นต์ความสอดคล้อง</span>
+              <div id="percentage-agreement-display" class="text-lg font-extrabold text-brand-600 mt-1">--</div>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center flex flex-col justify-center items-center">
+              <span class="text-[10px] text-slate-500 font-bold">ดัชนีเกณฑ์ความคลาดเคลื่อน</span>
+              <div id="tolerability-display" class="text-[10px] font-bold mt-1 text-slate-400 uppercase">รอผลคำนวณ</div>
+            </div>
+          </div>
+
+          <!-- COMPARISON GRAPH CONTAINER -->
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 h-52 relative flex items-center justify-center shadow-inner">
+            <canvas id="comparison-chart" class="w-full h-full"></canvas>
+          </div>
+        </div>
+
+        <!-- REPORT EXPORTING ACTIONS -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 flex gap-3 shadow-sm">
+          <button onclick="downloadJSONSession()" class="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold rounded-xl text-xs transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-file-code"></i> ส่งออกข้อมูลดิบ JSON
+          </button>
+          <button onclick="generateMockPDF()" class="flex-1 px-4 py-2.5 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm">
+            <i class="fa-solid fa-file-arrow-down"></i> พิมพ์ / ดาวน์โหลดรายงาน PDF
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- PRINTABLE REPORT OVERLAY (HIDDEN ON SCREEN) -->
+  <div id="print-view" class="hidden print-only max-w-4xl mx-auto p-12 space-y-8 bg-white text-black">
+    <div class="flex items-center justify-between border-b-2 border-slate-900 pb-4">
+      <div>
+        <h1 class="text-2xl font-black uppercase tracking-tight">รายงานการประเมินดัชนีฟันซ้อนเกเชิงสถิติ</h1>
+        <p class="text-sm text-slate-600">วิเคราะห์เรขาคณิตพิกัดร่วมกับระยะทางยูคลิด (LII Assessment)</p>
+      </div>
+      <div class="text-right">
+        <p class="text-xs text-slate-500 font-mono" id="print-date">Generated on: 2026-05-27</p>
+        <p class="text-xs text-slate-500 font-mono">สถานะ: ผ่านการสอบเทียบเรียบร้อย</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-8">
+      <div>
+        <h3 class="text-xs font-bold uppercase text-slate-500 tracking-wider mb-2">สรุปดัชนี LII รวมของระบบ</h3>
+        <p class="text-4xl font-extrabold text-slate-900" id="print-lii-val">0.00 mm</p>
+        <p class="text-sm font-semibold text-slate-700 mt-1" id="print-severity">ระดับความรุนแรง: -</p>
+      </div>
+      <div>
+        <h3 class="text-xs font-bold uppercase text-slate-500 tracking-wider mb-2">การเปรียบเทียบกับผู้เชี่ยวชาญ</h3>
+        <p class="text-lg font-bold" id="print-expert-val">ค่าโดยผู้เชี่ยวชาญ: -- mm</p>
+        <p class="text-sm text-slate-600" id="print-error-val">ผลความคลาดเคลื่อนสัมบูรณ์: --</p>
+      </div>
+    </div>
+
+    <div>
+      <h3 class="text-sm font-bold uppercase text-slate-700 mb-2">ความไม่เป็นระเบียบแยกตามคู่ส่วนฟัน</h3>
+      <table class="w-full text-xs text-left border-collapse border border-slate-300">
+        <thead>
+          <tr class="bg-slate-100 border-b border-slate-300">
+            <th class="p-2 border border-slate-300">ตำแหน่งจุดสัมผัสของฟัน</th>
+            <th class="p-2 border border-slate-300 text-right">ระยะขจัดตามแนวแกน X (มม.)</th>
+            <th class="p-2 border border-slate-300 text-right">ระยะขจัดตามแนวแกน Y (มม.)</th>
+            <th class="p-2 border border-slate-300 text-right">ระยะห่างยูคลิดผลลัพธ์</th>
+          </tr>
+        </thead>
+        <tbody id="print-table-rows" class="font-mono divide-y divide-slate-200">
+          <!-- Dynamic inside script -->
+        </tbody>
+      </table>
+    </div>
+
+    <div class="border-t border-slate-200 pt-6">
+      <h3 class="text-sm font-bold uppercase text-slate-700 mb-2">ข้อคิดวิจัยสำคัญที่เกี่ยวข้อง (Research Takeaways)</h3>
+      <div class="grid grid-cols-2 gap-4 text-xs text-slate-700 italic">
+        <p><strong>1. การลดความลำเอียง:</strong> การปรับระนาบวัดพิกัดช่วยลดปัญหา Human-Error จากการเอียงเครื่องมือ Caliper ทำให้ผลลัพธ์สอดคล้องกันดีมาก</p>
+        <p><strong>2. การแก้ไขทัศนศาสตร์:</strong> การตั้งค่า Marker เทียบขนาดก่อนประเมิน ช่วยรับประกันความถูกต้องแม่นยำของภาพถ่ายจากคนไข้ที่มีขนาดเซนเซอร์กล้องต่างกัน</p>
+      </div>
+    </div>
+
+    <div class="pt-16 flex justify-between text-xs font-semibold text-slate-400">
+      <p class="border-t border-slate-300 w-48 text-center pt-2">ผู้บันทึกภาพและระบุตำแหน่งพิกัด</p>
+      <p class="border-t border-slate-300 w-48 text-center pt-2">ทันตแพทย์ผู้ตรวจสอบผลลัพธ์</p>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p>© 2026 ระบบการคำนวณดัชนี LII และเรขาคณิตวิเคราะห์ทางทันตกรรมเพื่อการศึกษาวิจัยทางการแพทย์</p>
+      <div class="flex gap-4">
+        <a href="#" class="hover:text-slate-800 transition">เอกสารอ้างอิงและคู่มือ</a>
+        <span class="text-slate-300">|</span>
+        <a href="#" class="hover:text-slate-800 transition">ติดต่อทีมวิจัยหลัก</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- DENTAL SIMULATOR APPLICATION JAVASCRIPT LOGIC -->
+  <script>
+    // State Variables
+    let appMode = 'calibration'; // 'calibration' | 'plotting'
+    let imageSrc = null;
+    let imgElement = new Image();
+    let isImageLoaded = false;
+    
+    // Geometric Metrics
+    let calibrationLine = { start: null, end: null };
+    let points = []; // Array of { x, y } coordinates in pixel space
+    let pxToMmRatio = 1.0; // Default scaling ratio: 1px = 1mm
+    
+    // Canvas & Context Configuration
+    const canvas = document.getElementById('app-canvas');
+    const ctx = canvas.getContext('2d');
+    
+    // Active Drag State
+    let draggedPointIdx = -1;
+    let calibrationPointToMove = null; // 'start' | 'end' | null
+    const hitRadius = 8; // Pixel interactive tolerance for clicking nodes
+    
+    // Validation Chart Reference
+    let comparisonChartRef = null;
+
+    // Contact pair labels for the 6 lower anterior teeth
+    const contactSegments = [
+      { id: '33_32', name: 'เขี้ยวฟันล่างซ้าย #33 - ฟันตัดข้างซ้าย #32', ptA: 0, ptB: 1 },
+      { id: '32_31', name: 'ฟันตัดข้างซ้าย #32 - ฟันตัดกลางซ้าย #31', ptA: 2, ptB: 3 },
+      { id: '31_41', name: 'ฟันตัดกลางซ้าย #31 - ฟันตัดกลางขวา #41', ptA: 4, ptB: 5 },
+      { id: '41_42', name: 'ฟันตัดกลางขวา #41 - ฟันตัดข้างขวา #42', ptA: 6, ptB: 7 },
+      { id: '42_43', name: 'ฟันตัดข้างขวา #42 - เขี้ยวฟันล่างขวา #43', ptA: 8, ptB: 9 }
+    ];
+
+    // Default light-themed Dental Arch vector for intuitive visualization
+    const fallbackImpressionUrl = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600"><rect width="800" height="600" fill="%23f8fafc"/><circle cx="400" cy="700" r="450" fill="none" stroke="%23cbd5e1" stroke-width="2" stroke-dasharray="8,8"/><path d="M120,400 Q400,100 680,400" fill="none" stroke="%230d9488" stroke-width="2" stroke-opacity="0.15"/><circle cx="150" cy="380" r="8" fill="%23ef4444" opacity="0.1"/><text x="400" y="50" fill="%2364748b" font-family="sans-serif" font-weight="bold" font-size="14" text-anchor="middle">SILICONE IMPRESSION PHOTO SIMULATOR (LIGHT THEME)</text><rect x="100" y="500" width="200" height="15" fill="%23e2e8f0" rx="4"/><line x1="100" y1="507" x2="300" y2="507" stroke="%230d9488" stroke-width="3"/><text x="200" y="535" fill="%230d9488" font-family="sans-serif" font-size="12" font-weight="bold" text-anchor="middle">RULER CALIBRATION SCALE: 10mm</text><g transform="translate(400, 300) rotate(-5)"><path d="M-150,50 C-110,-50 -60,-100 0,-105 C60,-100 110,-50 150,50" fill="none" stroke="%230d9488" stroke-width="60" stroke-linecap="round" stroke-opacity="0.2"/><path d="M-150,50 C-110,-50 -60,-100 0,-105 C60,-100 110,-50 150,50" fill="none" stroke="%23f1f5f9" stroke-width="50" stroke-linecap="round"/><text x="-160" y="80" fill="%2364748b" font-family="sans-serif" font-weight="bold" font-size="11">#33</text><text x="-95" y="10" fill="%2364748b" font-family="sans-serif" font-weight="bold" font-size="11">#32</text><text x="-30" y="-35" fill="%2364748b" font-family="sans-serif" font-weight="bold" font-size="11">#31</text><text x="25" y="-35" fill="%2364748b" font-family="sans-serif" font-weight="bold" font-size="11">#41</text><text x="90" y="10" fill="%2364748b" font-family="sans-serif" font-weight="bold" font-size="11">#42</text><text x="155" y="80" fill="%2364748b" font-family="sans-serif" font-weight="bold" font-size="11">#43</text></g></svg>`;
+
+    // Initialize System on load
+    window.addEventListener('load', () => {
+      initChart();
+      loadSampleImage();
+      setupInteractiveListeners();
+      setAppMode('calibration');
+    });
+
+    // Handle Setting Modes and Update step indicators
+    function setAppMode(mode) {
+      appMode = mode;
+      
+      const btnCal = document.getElementById('btn-mode-cal');
+      const btnPlot = document.getElementById('btn-mode-plot');
+      const modeBadge = document.getElementById('current-mode-badge');
+      const hintText = document.getElementById('hint-text');
+
+      const step1 = document.getElementById('step-1-indicator');
+      const step2 = document.getElementById('step-2-indicator');
+      const step3 = document.getElementById('step-3-indicator');
+
+      if (mode === 'calibration') {
+        btnCal.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-brand-50 text-brand-600 border border-brand-200 shadow-xs";
+        btnPlot.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-slate-500 hover:bg-slate-100 border border-transparent";
+        modeBadge.textContent = "สอบเทียบมาตราส่วน (Calibration)";
+        hintText.innerHTML = `<strong>ขั้นตอนที่ 1 (สอบเทียบมาตรวัด):</strong> กำหนดจุดเริ่มต้นและจุดสิ้นสุดบนขีดแถบไม้บรรทัดเพื่อสอนให้ระบบเข้าใจพิกัดพิกเซลเทียบกับขนาดมิลลิเมตรจริง`;
+        
+        step1.className = "py-2 rounded-lg bg-brand-50 text-brand-600 border border-brand-200 font-bold flex items-center justify-center gap-1.5 shadow-xs";
+        step2.className = "py-2 rounded-lg bg-slate-50 text-slate-400 flex items-center justify-center gap-1.5";
+      } else {
+        btnPlot.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-brand-50 text-brand-600 border border-brand-200 shadow-xs";
+        btnCal.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-slate-500 hover:bg-slate-100 border border-transparent";
+        modeBadge.textContent = "กำหนดพิกัดฟัน (Plotting Landmarks)";
+        hintText.innerHTML = `<strong>ขั้นตอนที่ 2 (ปักจุดพิกัดฟัน):</strong> คลิกบนหน้าภาพ 10 ครั้ง เพื่อปักจุดสัมผัสซี่ฟันทั้ง 6 ซี่ตามลำดับ คุณสามารถลากขยับจุดพิกัด P1-P10 ทีหลังเพื่อแก้ไขได้อย่างแม่นยำ`;
+        
+        step2.className = "py-2 rounded-lg bg-brand-50 text-brand-600 border border-brand-200 font-bold flex items-center justify-center gap-1.5 shadow-xs";
+        step1.className = "py-2 rounded-lg bg-slate-50 text-slate-400 flex items-center justify-center gap-1.5";
+      }
+      
+      redrawCanvas();
+    }
+
+    // Update step 3 layout dynamically
+    function updateStep3Indicator(isReady) {
+      const step3 = document.getElementById('step-3-indicator');
+      if (isReady) {
+        step3.className = "py-2 rounded-lg bg-teal-500 text-white font-bold flex items-center justify-center gap-1.5 shadow-md transition-all";
+        step3.querySelector('span').className = "w-5 h-5 rounded-full bg-white text-teal-600 flex items-center justify-center text-[10px] font-bold";
+      } else {
+        step3.className = "py-2 rounded-lg bg-slate-50 text-slate-400 flex items-center justify-center gap-1.5 transition-all";
+        step3.querySelector('span').className = "w-5 h-5 rounded-full bg-slate-300 text-white flex items-center justify-center text-[10px]";
+      }
+    }
+
+    // Load Demo/Initial silicone impression drawing
+    function loadSampleImage() {
+      imgElement.onload = () => {
+        isImageLoaded = true;
+        canvas.width = imgElement.naturalWidth || 800;
+        canvas.height = imgElement.naturalHeight || 600;
+        
+        // Default realistic scaling markers on demo load
+        calibrationLine.start = { x: 100, y: 507 };
+        calibrationLine.end = { x: 300, y: 507 };
+        
+        recalculateScaling();
+        redrawCanvas();
+      };
+      imgElement.src = fallbackImpressionUrl;
+    }
+
+    // Handle Uploading Custom Impression Images
+    function handleImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        imgElement.onload = () => {
+          isImageLoaded = true;
+          const maxDim = 1200;
+          let w = imgElement.naturalWidth;
+          let h = imgElement.naturalHeight;
+          if (w > maxDim || h > maxDim) {
+            const scale = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * scale);
+            h = Math.round(h * scale);
+          }
+          canvas.width = w;
+          canvas.height = h;
+          
+          // Place reasonable initial calibration ruler relative to image scale
+          calibrationLine.start = { x: Math.round(w * 0.1), y: Math.round(h * 0.9) };
+          calibrationLine.end = { x: Math.round(w * 0.3), y: Math.round(h * 0.9) };
+          points = []; // Clear points for the new workspace
+          
+          recalculateScaling();
+          setAppMode('calibration');
+          redrawCanvas();
+        };
+        imgElement.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Reset current active states
+    function resetWorkspace() {
+      points = [];
+      calibrationLine.start = { x: Math.round(canvas.width * 0.1), y: Math.round(canvas.height * 0.9) };
+      calibrationLine.end = { x: Math.round(canvas.width * 0.3), y: Math.round(canvas.height * 0.9) };
+      recalculateScaling();
+      redrawCanvas();
+    }
+
+    // Calculate Physical Metrics
+    function recalculateScaling() {
+      if (!calibrationLine.start || !calibrationLine.end) return;
+      const dx = calibrationLine.end.x - calibrationLine.start.x;
+      const dy = calibrationLine.end.y - calibrationLine.start.y;
+      const pixelDistance = Math.sqrt(dx * dx + dy * dy);
+      const userRefMm = parseFloat(document.getElementById('ref-mm').value) || 10.0;
+      
+      pxToMmRatio = pixelDistance / userRefMm;
+      document.getElementById('px-ratio-display').textContent = pxToMmRatio.toFixed(3);
+      
+      updateCalculations();
+    }
+
+    // Interactive Drag and Drop Setup on Canvas
+    function setupInteractiveListeners() {
+      // Mouse down events
+      canvas.addEventListener('mousedown', (e) => {
+        const mouseCoords = getMouseCoordinates(e);
+        
+        if (appMode === 'calibration') {
+          // Check if hovering calibration endpoints
+          if (getDistance(mouseCoords, calibrationLine.start) <= hitRadius) {
+            calibrationPointToMove = 'start';
+          } else if (getDistance(mouseCoords, calibrationLine.end) <= hitRadius) {
+            calibrationPointToMove = 'end';
+          } else {
+            // Restart drawing calibration line on clean area click
+            calibrationLine.start = mouseCoords;
+            calibrationLine.end = mouseCoords;
+            calibrationPointToMove = 'end';
+          }
+        } else {
+          // Plotting mode
+          // Check if clicked existing landmark to drag
+          let foundIdx = -1;
+          for (let i = 0; i < points.length; i++) {
+            if (getDistance(mouseCoords, points[i]) <= hitRadius) {
+              foundIdx = i;
+              break;
+            }
+          }
+          
+          if (foundIdx !== -1) {
+            draggedPointIdx = foundIdx;
+          } else {
+            // Create a new point if space remains
+            if (points.length < 10) {
+              points.push(mouseCoords);
+              updateCalculations();
+              redrawCanvas();
+            }
+          }
+        }
+      });
+
+      // Mouse drag events
+      canvas.addEventListener('mousemove', (e) => {
+        const mouseCoords = getMouseCoordinates(e);
+        
+        if (appMode === 'calibration' && calibrationPointToMove) {
+          calibrationLine[calibrationPointToMove] = mouseCoords;
+          recalculateScaling();
+          redrawCanvas();
+        } else if (appMode === 'plotting' && draggedPointIdx !== -1) {
+          points[draggedPointIdx] = mouseCoords;
+          updateCalculations();
+          redrawCanvas();
+        }
+      });
+
+      // Stop interaction events
+      const stopDragging = () => {
+        draggedPointIdx = -1;
+        calibrationPointToMove = null;
+      };
+      canvas.addEventListener('mouseup', stopDragging);
+      canvas.addEventListener('mouseleave', stopDragging);
+
+      // Support mobile touch layouts
+      canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        const touch = e.touches[0];
+        const mouseEvent = new MouseEvent('mousedown', {
+          clientX: touch.clientX,
+          clientY: touch.clientY
+        });
+        canvas.dispatchEvent(mouseEvent);
+      });
+
+      canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        const touch = e.touches[0];
+        const mouseEvent = new MouseEvent('mousemove', {
+          clientX: touch.clientX,
+          clientY: touch.clientY
+        });
+        canvas.dispatchEvent(mouseEvent);
+      });
+
+      canvas.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        const mouseEvent = new MouseEvent('mouseup', {});
+        canvas.dispatchEvent(mouseEvent);
+      });
+    }
+
+    // Coordinate conversion utilities
+    function getMouseCoordinates(e) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        x: (e.clientX - rect.left) * scaleX,
+        y: (e.clientY - rect.top) * scaleY
+      };
+    }
+
+    function getDistance(p1, p2) {
+      return Math.sqrt((p2.x - p1.x) ** 2 + (p2.y - p1.y) ** 2);
+    }
+
+    // REDRAW WORKSPACE CANVAS
+    function redrawCanvas() {
+      if (!isImageLoaded) return;
+      
+      // Clear viewport
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      // Draw uploaded background dental impression
+      ctx.drawImage(imgElement, 0, 0, canvas.width, canvas.height);
+      
+      // DRAW CALIBRATION MARKER
+      if (calibrationLine.start && calibrationLine.end) {
+        ctx.beginPath();
+        ctx.moveTo(calibrationLine.start.x, calibrationLine.start.y);
+        ctx.lineTo(calibrationLine.end.x, calibrationLine.end.y);
+        ctx.strokeStyle = '#0d9488'; // Deep Teal
+        ctx.lineWidth = 4;
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.15)';
+        ctx.shadowBlur = 4;
+        ctx.stroke();
+        ctx.shadowBlur = 0; // reset
+
+        // Endpoint nodes
+        drawCircle(calibrationLine.start, 7, '#0d9488', true);
+        drawCircle(calibrationLine.end, 7, '#0d9488', true);
+        
+        // Calibration Line text tag
+        const midX = (calibrationLine.start.x + calibrationLine.end.x) / 2;
+        const midY = (calibrationLine.start.y + calibrationLine.end.y) / 2;
+        ctx.fillStyle = '#0f766e';
+        ctx.font = 'bold 12px Sarabun, sans-serif';
+        ctx.fillText("แถบสอบเทียบสเกลอ้างอิงจริง", midX + 10, midY - 10);
+      }
+
+      // DRAW LANDMARK SATELLITES
+      points.forEach((pt, idx) => {
+        const isOdd = idx % 2 === 1;
+        // Determine coloring pairs
+        const groupColor = isOdd ? '#ef4444' : '#2563eb'; // alternate red and blue
+        drawCircle(pt, 8, groupColor, true);
+        
+        // Add subtle coordinate text labels
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 11px JetBrains Mono, monospace';
+        ctx.fillText(`P${idx + 1}`, pt.x + 12, pt.y - 5);
+      });
+
+      // DRAW EUCLIDEAN VECTORS BETWEEN CONSECUTIVE CONTACTS
+      for (let i = 0; i < points.length; i += 2) {
+        if (points[i] && points[i+1]) {
+          ctx.beginPath();
+          ctx.moveTo(points[i].x, points[i].y);
+          ctx.lineTo(points[i+1].x, points[i+1].y);
+          ctx.strokeStyle = '#ea580c'; // Highly visible Amber-Orange vector links
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          
+          // Draw connecting distance tag
+          const d_px = getDistance(points[i], points[i+1]);
+          const d_mm = d_px / pxToMmRatio;
+          const midX = (points[i].x + points[i+1].x) / 2;
+          const midY = (points[i].y + points[i+1].y) / 2;
+          ctx.fillStyle = '#ea580c';
+          ctx.font = 'bold 12px JetBrains Mono, monospace';
+          ctx.fillText(`${d_mm.toFixed(2)}mm`, midX + 10, midY);
+        }
+      }
+
+      // Update counters
+      document.getElementById('points-count-badge').textContent = `${points.length}/10`;
+    }
+
+    function drawCircle(pt, r, color, fill = false) {
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+      if (fill) {
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+    }
+
+    // MOCK AI AUTO-DETECTOR
+    function triggerMockAI() {
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height * 0.7;
+      const baseRadius = canvas.width * 0.42;
+
+      const targetAnglesDeg = [
+        -48, -44, // Canine 33 - Lateral 32
+        -25, -23, // Lateral 32 - Central 31
+        -5,   2,  // Central 31 - Central 41
+        18,  23,  // Central 41 - Lateral 42
+        40,  45   // Lateral 42 - Canine 43
+      ];
+
+      points = [];
+      targetAnglesDeg.forEach((angle, idx) => {
+        const rad = (angle - 90) * (Math.PI / 180);
+        const offset = (idx % 2 === 0) ? -8 : 12;
+        const radius = baseRadius + offset + (Math.sin(idx) * 4);
+        
+        points.push({
+          x: centerX + Math.cos(rad) * radius,
+          y: centerY + Math.sin(rad) * radius
+        });
+      });
+
+      setAppMode('plotting');
+      updateCalculations();
+      redrawCanvas();
+    }
+
+    // RUN ANALYTICAL GEOMETRIC CALCULATIONS
+    function updateCalculations() {
+      const tableBody = document.getElementById('displacements-table-body');
+      const printRows = document.getElementById('print-table-rows');
+      let totalLII = 0;
+      
+      tableBody.innerHTML = '';
+      printRows.innerHTML = '';
+
+      if (points.length < 2) {
+        tableBody.innerHTML = `<tr><td colspan="3" class="py-4 text-center text-slate-400">ปักจุดพิกัดฟันหน้าล่างเพื่อคำนวณแบบจำลองโครงสร้าง</td></tr>`;
+        updateLiiDisplay(0);
+        updateStep3Indicator(false);
+        return;
+      }
+
+      contactSegments.forEach((seg, index) => {
+        const ptA = points[seg.ptA];
+        const ptB = points[seg.ptB];
+
+        if (ptA && ptB) {
+          const dx_px = ptB.x - ptA.x;
+          const dy_px = ptB.y - ptA.y;
+          
+          const dx_mm = dx_px / pxToMmRatio;
+          const dy_mm = dy_px / pxToMmRatio;
+          
+          const dist_mm = Math.sqrt(dx_mm*dx_mm + dy_mm*dy_mm);
+          totalLII += dist_mm;
+
+          // Render rows
+          tableBody.innerHTML += `
+            <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+              <td class="py-2.5 px-3 font-semibold text-slate-800">
+                <span class="inline-block w-2 h-2 rounded-full mr-2 bg-orange-500"></span>
+                ${seg.name}
+              </td>
+              <td class="py-2.5 px-3 text-right text-slate-500 text-xs">
+                X: ${dx_mm.toFixed(1)} | Y: ${dy_mm.toFixed(1)}
+              </td>
+              <td class="py-2.5 px-3 text-right text-brand-600 font-bold">
+                ${dist_mm.toFixed(2)} มม.
+              </td>
+            </tr>
+          `;
+
+          // Printable table mapping
+          printRows.innerHTML += `
+            <tr class="border-b border-slate-200">
+              <td class="p-2 font-semibold">${seg.name}</td>
+              <td class="p-2 text-right">${dx_mm.toFixed(2)}</td>
+              <td class="p-2 text-right">${dy_mm.toFixed(2)}</td>
+              <td class="p-2 text-right font-bold">${dist_mm.toFixed(2)} mm</td>
+            </tr>
+          `;
+        } else {
+          // Uncompleted pairs
+          tableBody.innerHTML += `
+            <tr class="opacity-50">
+              <td class="py-2.5 px-3 text-slate-400 font-medium">${seg.name}</td>
+              <td class="py-2.5 px-3 text-right text-slate-400">--</td>
+              <td class="py-2.5 px-3 text-right text-slate-400 font-semibold">รอการลงพิกัด</td>
+            </tr>
+          `;
+        }
+      });
+
+      const isFinished = (points.length === 10);
+      updateStep3Indicator(isFinished);
+      updateLiiDisplay(totalLII);
+      runStatisticalComparison();
+    }
+
+    // UPDATE VALUE DISPLAYS & SEVERITY INDICES
+    function updateLiiDisplay(lii) {
+      const displayTotal = document.getElementById('lii-total-display');
+      const displaySeverity = document.getElementById('lii-severity-display');
+      
+      displayTotal.innerHTML = `${lii.toFixed(2)} <span class="text-sm font-normal text-slate-400">มม.</span>`;
+      
+      let statusText = "ยังไม่ได้ประเมิน";
+      let statusColorClass = "text-slate-400 bg-slate-100 border-slate-200";
+      
+      if (lii > 0) {
+        if (lii <= 3.0) {
+          statusText = "เบี้ยวเกน้อย (Mild)";
+          statusColorClass = "text-green-600 bg-green-50 border-green-200";
+        } else if (lii <= 6.0) {
+          statusText = "เบี้ยวเกปานกลาง (Moderate)";
+          statusColorClass = "text-amber-600 bg-amber-50 border-amber-200";
+        } else {
+          statusText = "เบี้ยวเกรุนแรง (Severe)";
+          statusColorClass = "text-red-600 bg-rose-50 border-rose-200";
+        }
+      }
+      
+      displaySeverity.className = `text-[11px] font-bold tracking-wide mt-2 px-2 py-1.5 rounded border text-center ${statusColorClass}`;
+      displaySeverity.innerHTML = statusText;
+
+      // Print version map
+      document.getElementById('print-lii-val').textContent = `${lii.toFixed(2)} mm`;
+      document.getElementById('print-severity').textContent = `ระดับความรุนแรง: ${statusText}`;
+    }
+
+    // COMPUTE STATISTICAL CONVERGENCE
+    function runStatisticalComparison() {
+      const expertVal = parseFloat(document.getElementById('expert-val-input').value) || 0;
+      
+      let computedLii = 0;
+      contactSegments.forEach((seg) => {
+        const ptA = points[seg.ptA];
+        const ptB = points[seg.ptB];
+        if (ptA && ptB) {
+          const dx = (ptB.x - ptA.x) / pxToMmRatio;
+          const dy = (ptB.y - ptA.y) / pxToMmRatio;
+          computedLii += Math.sqrt(dx*dx + dy*dy);
+        }
+      });
+
+      const absError = Math.abs(computedLii - expertVal);
+      const percentageAgreement = computedLii > 0 ? (100 - (absError / Math.max(computedLii, expertVal)) * 100) : 0;
+      
+      const errorDisplay = document.getElementById('absolute-error-display');
+      const agreementDisplay = document.getElementById('percentage-agreement-display');
+      const tolerabilityDisplay = document.getElementById('tolerability-display');
+      const errorBadge = document.getElementById('absolute-error-badge');
+
+      if (computedLii === 0) {
+        errorDisplay.textContent = "--";
+        agreementDisplay.textContent = "--";
+        tolerabilityDisplay.textContent = "รอพิกัดครบ";
+        tolerabilityDisplay.className = "text-[11px] font-bold mt-1 text-slate-400 bg-slate-100 px-2 py-0.5 rounded";
+        return;
+      }
+
+      errorDisplay.textContent = `${absError.toFixed(2)} มม.`;
+      agreementDisplay.textContent = `${Math.max(0, percentageAgreement).toFixed(1)}%`;
+
+      // Thresholding clinically acceptable errors
+      if (absError <= 0.5) {
+        tolerabilityDisplay.textContent = "ความสอดคล้องสูงมาก";
+        tolerabilityDisplay.className = "text-[11px] font-bold mt-1 text-green-600 bg-green-50 px-2.5 py-1 rounded border border-green-200";
+        errorBadge.className = "px-1.5 py-0.5 rounded text-[9px] bg-green-500 text-white font-bold";
+        errorBadge.textContent = "ดีเยี่ยม (Excellent)";
+      } else if (absError <= 1.0) {
+        tolerabilityDisplay.textContent = "อยู่ในเกณฑ์ยอมรับได้";
+        tolerabilityDisplay.className = "text-[11px] font-bold mt-1 text-amber-600 bg-amber-50 px-2.5 py-1 rounded border border-amber-200";
+        errorBadge.className = "px-1.5 py-0.5 rounded text-[9px] bg-amber-500 text-white font-bold";
+        errorBadge.textContent = "ผ่าน (Acceptable)";
+      } else {
+        tolerabilityDisplay.textContent = "คลาดเคลื่อนสูงเกินเกณฑ์";
+        tolerabilityDisplay.className = "text-[11px] font-bold mt-1 text-red-600 bg-rose-50 px-2.5 py-1 rounded border border-rose-200";
+        errorBadge.className = "px-1.5 py-0.5 rounded text-[9px] bg-red-500 text-white font-bold";
+        errorBadge.textContent = "ต้องทบทวนจุดปัก";
+      }
+
+      // Update Printable Elements
+      document.getElementById('print-expert-val').textContent = `ค่าที่ผู้เชี่ยวชาญประเมินมือถือ: ${expertVal.toFixed(2)} mm`;
+      document.getElementById('print-error-val').textContent = `ความคลาดเคลื่อนสัมบูรณ์: ${absError.toFixed(2)} mm (${Math.max(0, percentageAgreement).toFixed(1)}% อัตราความแม่นยำตรงกัน)`;
+
+      // Refresh Chart
+      updateChart(computedLii, expertVal);
+    }
+
+    // CHART.JS CONTROLLERS
+    function initChart() {
+      const ctxChart = document.getElementById('comparison-chart').getContext('2d');
+      comparisonChartRef = new Chart(ctxChart, {
+        type: 'bar',
+        data: {
+          labels: ['แบบจำลองพิกัดคณิตศาสตร์', 'ผู้เชี่ยวชาญประเมินมือ'],
+          datasets: [{
+            label: 'ดัชนี LII (มิลลิเมตร)',
+            data: [0, 0],
+            backgroundColor: [
+              'rgba(13, 148, 136, 0.85)', // Teal accent
+              'rgba(148, 163, 184, 0.5)'   // Slate grey
+            ],
+            borderColor: [
+              '#0d9488',
+              '#94a3b8'
+            ],
+            borderWidth: 1.5,
+            borderRadius: 6,
+            barThickness: 40
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)'
+              },
+              ticks: {
+                color: '#64748b',
+                font: {
+                  family: 'JetBrains Mono',
+                  size: 10
+                }
+              }
+            },
+            x: {
+              grid: {
+                display: false
+              },
+              ticks: {
+                color: '#334155',
+                font: {
+                  family: 'Sarabun',
+                  weight: '600',
+                  size: 11
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function updateChart(mathVal, expertVal) {
+      if (!comparisonChartRef) return;
+      comparisonChartRef.data.datasets[0].data = [mathVal, expertVal];
+      comparisonChartRef.update();
+    }
+
+    // EXPORT JSON BUNDLE
+    function downloadJSONSession() {
+      const sessionData = {
+        timestamp: new Date().toISOString(),
+        calibration: {
+          pixelRatio: pxToMmRatio,
+          endpoints: calibrationLine
+        },
+        geometry: {
+          landmarks: points,
+          distances_mm: contactSegments.map((seg) => {
+            const ptA = points[seg.ptA];
+            const ptB = points[seg.ptB];
+            if (!ptA || !ptB) return null;
+            return {
+              segment: seg.name,
+              dx: (ptB.x - ptA.x) / pxToMmRatio,
+              dy: (ptB.y - ptA.y) / pxToMmRatio,
+              euclidean_mm: getDistance(ptA, ptB) / pxToMmRatio
+            };
+          }).filter(x => x !== null)
+        },
+        results: {
+          mathematical_lii: points.length === 10 ? contactSegments.reduce((acc, seg) => {
+            return acc + (getDistance(points[seg.ptA], points[seg.ptB]) / pxToMmRatio);
+          }, 0) : 0,
+          expert_val: parseFloat(document.getElementById('expert-val-input').value) || 0
+        }
+      };
+
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(sessionData, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `LII_Geometry_Report_${new Date().toISOString().split('T')[0]}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    }
+
+    // PRINTABLE REPORT GENERATOR trigger
+    function generateMockPDF() {
+      document.getElementById('print-date').textContent = "วันที่สร้างเอกสาร: " + new Date().toLocaleDateString('th-TH', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+      window.print();
+    }
+  </script>
+</body>
+</html>
